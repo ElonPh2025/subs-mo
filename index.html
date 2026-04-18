@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SUBS MO — The silent ₱2,000 nobody tracks</title>
+<meta name="description" content="Audit your monthly streaming and app subscriptions in 60 seconds. See the silent monthly bleed nobody tracks — and get a ready-to-paste prompt that drafts your cancellation plan." />
+<meta property="og:title" content="SUBS MO — The silent ₱2,000 nobody tracks" />
+<meta property="og:description" content="Audit your monthly streaming and app subscriptions in 60 seconds. See the silent bleed — and get a ready-to-paste prompt that drafts your cancellation plan." />
+<meta property="og:type" content="website" />
+<style>
+  :root{
+    --bg:#FAF9F7;
+    --ink:#1F1E1C;
+    --ink-2:#55524C;
+    --line:#E8E4DC;
+    --accent:#C96442;
+    --accent-soft:#F3E1D6;
+    --good:#4A7C59;
+    --warn:#B5651D;
+    --bad:#8A3A2A;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size:17px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:680px;
+    margin:0 auto;
+    padding:64px 28px 96px;
+  }
+  header .tag{
+    display:inline-block;
+    color:var(--accent);
+    font-size:12px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    font-weight:600;
+    margin-bottom:14px;
+  }
+  h1{
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight:500;
+    font-size:40px;
+    line-height:1.1;
+    letter-spacing:-.01em;
+    margin:0 0 14px;
+  }
+  h1 em{ color:var(--accent); font-style:normal; }
+  .lede{
+    color:var(--ink-2);
+    font-size:18px;
+    margin:0 0 40px;
+    max-width:58ch;
+  }
+  h2{
+    font-size:13px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--ink-2);
+    font-weight:600;
+    margin:36px 0 14px;
+  }
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px;
+    margin-bottom:20px;
+  }
+  .sub-row{
+    display:grid;
+    grid-template-columns: 1.4fr 1fr 1.1fr 28px;
+    gap:10px;
+    align-items:center;
+    padding:10px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .sub-row:last-of-type{ border-bottom:0 }
+  .sub-row .name{
+    font-weight:500;
+    font-size:15px;
+  }
+  .sub-row .name .hint{
+    display:block;
+    color:var(--ink-2);
+    font-size:12px;
+    margin-top:2px;
+    font-weight:400;
+  }
+  input[type=number], select, input[type=text]{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    background:#FDFCFA;
+    color:var(--ink);
+    font-size:15px;
+    font-family:inherit;
+    outline:none;
+    transition:border-color .15s;
+  }
+  input[type=number]:focus, select:focus, input[type=text]:focus{
+    border-color:var(--accent);
+  }
+  .remove{
+    border:0;
+    background:transparent;
+    color:var(--ink-2);
+    cursor:pointer;
+    font-size:18px;
+    line-height:1;
+    padding:4px;
+    border-radius:6px;
+  }
+  .remove:hover{ color:var(--bad); background:var(--accent-soft) }
+  .add-row{
+    display:flex;
+    gap:10px;
+    margin-top:16px;
+    flex-wrap:wrap;
+  }
+  .chip{
+    border:1px solid var(--line);
+    background:#FDFCFA;
+    padding:8px 14px;
+    border-radius:999px;
+    font-size:13px;
+    cursor:pointer;
+    user-select:none;
+    transition:all .15s;
+    color:var(--ink-2);
+  }
+  .chip:hover{
+    border-color:var(--accent);
+    color:var(--accent);
+  }
+  .chip.on{
+    background:var(--accent-soft);
+    border-color:var(--accent);
+    color:var(--accent);
+    font-weight:600;
+  }
+  .custom-add{
+    display:grid;
+    grid-template-columns: 1fr auto;
+    gap:8px;
+    margin-top:12px;
+  }
+  .custom-add button{
+    padding:10px 16px;
+    background:var(--ink);
+    color:#fff;
+    border:0;
+    border-radius:9px;
+    font-size:14px;
+    font-weight:500;
+    cursor:pointer;
+  }
+  button.go{
+    width:100%;
+    padding:16px;
+    background:var(--ink);
+    color:#fff;
+    border:0;
+    border-radius:12px;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+    margin-top:10px;
+    letter-spacing:.01em;
+  }
+  button.go:hover{ background:var(--accent); }
+  .result{
+    margin-top:28px;
+    padding:24px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:#fff;
+  }
+  .result h3{
+    margin:0 0 6px;
+    font-family: Georgia, serif;
+    font-size:26px;
+    font-weight:500;
+  }
+  .result .big{
+    font-family: Georgia, serif;
+    font-size:48px;
+    line-height:1.05;
+    color:var(--accent);
+    margin:8px 0 4px;
+  }
+  .result .sub{ color:var(--ink-2); font-size:14px; margin-bottom:14px }
+  .grid-3{
+    display:grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap:12px;
+    margin:18px 0;
+  }
+  @media (max-width:520px){
+    .grid-3{ grid-template-columns:1fr }
+    h1{font-size:32px}
+    .wrap{padding:40px 20px 72px}
+    .sub-row{ grid-template-columns: 1.4fr 1fr 28px; }
+    .sub-row .used-col{ grid-column: 1 / 3; }
+  }
+  .stat{
+    padding:14px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:#FDFCFA;
+  }
+  .stat .label{
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--ink-2);
+    font-weight:600;
+    margin-bottom:6px;
+  }
+  .stat .val{
+    font-family: Georgia, serif;
+    font-size:24px;
+    color:var(--ink);
+  }
+  .stat.bleed .val{ color:var(--bad) }
+  .stat.save .val{ color:var(--good) }
+  .verdict{
+    padding:14px 16px;
+    border-radius:10px;
+    background:#FDFCFA;
+    border:1px solid var(--line);
+    margin:16px 0;
+    font-size:15px;
+    line-height:1.55;
+  }
+  .cut-list{
+    margin:16px 0;
+  }
+  .cut-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px 14px;
+    border-radius:8px;
+    background:var(--accent-soft);
+    border:1px solid var(--accent);
+    margin-bottom:8px;
+    font-size:14px;
+  }
+  .cut-item .tag-c{
+    background:var(--accent);
+    color:#fff;
+    padding:3px 10px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.04em;
+  }
+  .keep-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px 14px;
+    border-radius:8px;
+    background:#FDFCFA;
+    border:1px solid var(--line);
+    margin-bottom:8px;
+    font-size:14px;
+    color:var(--ink-2);
+  }
+  .prompt{
+    background:#1F1E1C;
+    color:#F3E1D6;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size:13px;
+    line-height:1.6;
+    padding:18px;
+    border-radius:10px;
+    white-space:pre-wrap;
+    word-break:break-word;
+    margin-top:10px;
+  }
+  .copy{
+    margin-top:10px;
+    padding:10px 14px;
+    background:var(--accent-soft);
+    border:1px solid var(--accent);
+    color:var(--accent);
+    border-radius:8px;
+    font-weight:600;
+    cursor:pointer;
+    font-size:14px;
+  }
+  .copy.ok{ background:var(--accent); color:#fff }
+  footer{
+    margin-top:56px;
+    color:var(--ink-2);
+    font-size:13px;
+    text-align:center;
+  }
+  footer a{ color:var(--accent); text-decoration:none }
+  .hidden{ display:none }
+  .empty{
+    color:var(--ink-2);
+    font-size:14px;
+    text-align:center;
+    padding:20px 0;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="tag">Day 10 · Filipino Household AI Tools</div>
+      <h1>SUBS <em>MO</em>.</h1>
+      <p class="lede">The silent ₱2,000 nobody tracks. Netflix, Spotify, Disney+, iCloud, YouTube Premium, that gym app you downloaded in 2023. Audit them all in 60 seconds — and get a prompt that drafts your actual cancellation plan.</p>
+    </header>
+
+    <section class="card">
+      <h2>Tap the ones you're paying for</h2>
+      <div class="add-row" id="presets">
+        <div class="chip" data-name="Netflix" data-default="549">Netflix</div>
+        <div class="chip" data-name="Spotify" data-default="149">Spotify</div>
+        <div class="chip" data-name="YouTube Premium" data-default="179">YouTube Premium</div>
+        <div class="chip" data-name="Disney+" data-default="159">Disney+</div>
+        <div class="chip" data-name="HBO Go / Max" data-default="149">HBO Max</div>
+        <div class="chip" data-name="Viu Premium" data-default="149">Viu</div>
+        <div class="chip" data-name="iWantTFC" data-default="79">iWantTFC</div>
+        <div class="chip" data-name="Amazon Prime Video" data-default="149">Prime Video</div>
+        <div class="chip" data-name="Apple Music" data-default="149">Apple Music</div>
+        <div class="chip" data-name="Apple TV+" data-default="199">Apple TV+</div>
+        <div class="chip" data-name="iCloud+ storage" data-default="59">iCloud</div>
+        <div class="chip" data-name="Google One storage" data-default="89">Google One</div>
+        <div class="chip" data-name="Microsoft 365" data-default="399">Microsoft 365</div>
+        <div class="chip" data-name="Canva Pro" data-default="599">Canva Pro</div>
+        <div class="chip" data-name="ChatGPT Plus" data-default="1200">ChatGPT Plus</div>
+        <div class="chip" data-name="Claude Pro" data-default="1200">Claude Pro</div>
+        <div class="chip" data-name="Adobe Creative Cloud" data-default="1599">Adobe CC</div>
+        <div class="chip" data-name="Gym / fitness app" data-default="499">Fitness app</div>
+        <div class="chip" data-name="News / magazine app" data-default="199">News app</div>
+        <div class="chip" data-name="Dating app premium" data-default="599">Dating app</div>
+        <div class="chip" data-name="VPN" data-default="399">VPN</div>
+        <div class="chip" data-name="Cloud gaming" data-default="499">Cloud gaming</div>
+      </div>
+
+      <div class="custom-add">
+        <input type="text" id="customName" placeholder="Add another (e.g. Duolingo, Patreon, Headspace)" />
+        <button id="addCustom">Add</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Your list</h2>
+      <div id="list"></div>
+      <div class="empty" id="emptyMsg">Tap a subscription above to add it here.</div>
+    </section>
+
+    <button class="go" id="go">Audit my subscriptions →</button>
+
+    <section id="out" class="hidden">
+      <div class="result">
+        <h3>The silent bleed</h3>
+        <div class="big">₱<span id="monthly">0</span><span style="font-size:22px;color:var(--ink-2)"> / month</span></div>
+        <div class="sub">Across <span id="count">0</span> subscriptions.</div>
+
+        <div class="grid-3">
+          <div class="stat">
+            <div class="label">Per year</div>
+            <div class="val">₱<span id="yearly">0</span></div>
+          </div>
+          <div class="stat bleed">
+            <div class="label">Unused or rare</div>
+            <div class="val">₱<span id="waste">0</span><span style="font-size:13px;color:var(--ink-2)">/mo</span></div>
+          </div>
+          <div class="stat save">
+            <div class="label">Potential save</div>
+            <div class="val">₱<span id="savings">0</span><span style="font-size:13px;color:var(--ink-2)">/yr</span></div>
+          </div>
+        </div>
+
+        <div class="verdict" id="verdict">—</div>
+
+        <h2 style="margin-top:24px">Cut these first</h2>
+        <div class="cut-list" id="cutList"></div>
+
+        <h2 style="margin-top:24px">Keep / review</h2>
+        <div class="cut-list" id="keepList"></div>
+
+        <h2 style="margin-top:24px">Ready-to-paste prompt</h2>
+        <p class="sub">Drop this into Claude (or any AI). It'll give you a cancellation order, family-plan opportunities, the downgrade paths (Netflix Standard → Mobile, Spotify Individual → Duo), and the exact steps to cancel each one — including which ones hide behind "pause" buttons.</p>
+        <div class="prompt" id="prompt">—</div>
+        <button class="copy" id="copy">Copy prompt</button>
+      </div>
+    </section>
+
+    <footer>
+      Part of the <strong>Filipino Household AI Tools</strong> series · one tiny tool a day.<br/>
+      No signup, no tracking, no backend. Everything runs in your browser.
+    </footer>
+  </div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const list = $('#list');
+  const emptyMsg = $('#emptyMsg');
+  const presets = document.querySelectorAll('#presets .chip');
+
+  const USAGE_OPTS = [
+    {v:'daily',   label:'Daily'},
+    {v:'weekly',  label:'Weekly'},
+    {v:'monthly', label:'Monthly'},
+    {v:'rare',    label:'Rarely'},
+    {v:'never',   label:"Can't remember"},
+  ];
+
+  let items = []; // {id, name, price, usage}
+  let nextId = 1;
+
+  function render(){
+    list.innerHTML = '';
+    if(items.length === 0){
+      emptyMsg.classList.remove('hidden');
+      return;
+    }
+    emptyMsg.classList.add('hidden');
+
+    items.forEach(it => {
+      const row = document.createElement('div');
+      row.className = 'sub-row';
+      row.innerHTML = `
+        <div class="name">
+          ${it.name}
+          <span class="hint">subscription</span>
+        </div>
+        <div>
+          <input type="number" inputmode="numeric" placeholder="₱/mo" value="${it.price || ''}" data-id="${it.id}" data-field="price" />
+        </div>
+        <div class="used-col">
+          <select data-id="${it.id}" data-field="usage">
+            ${USAGE_OPTS.map(o => `<option value="${o.v}" ${o.v===it.usage?'selected':''}>${o.label}</option>`).join('')}
+          </select>
+        </div>
+        <button class="remove" data-id="${it.id}" title="Remove">×</button>
+      `;
+      list.appendChild(row);
+    });
+
+    list.querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('input', e => {
+        const id = +e.target.dataset.id;
+        const field = e.target.dataset.field;
+        const item = items.find(i => i.id === id);
+        if(!item) return;
+        if(field === 'price') item.price = parseFloat(e.target.value) || 0;
+        if(field === 'usage') item.usage = e.target.value;
+      });
+    });
+    list.querySelectorAll('.remove').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = +btn.dataset.id;
+        items = items.filter(i => i.id !== id);
+        // also toggle off the preset chip if matches
+        presets.forEach(c => {
+          if(c.dataset.name === btn.closest('.sub-row').querySelector('.name').childNodes[0].textContent.trim()){
+            c.classList.remove('on');
+          }
+        });
+        render();
+      });
+    });
+  }
+
+  function addItem(name, price){
+    if(items.some(i => i.name.toLowerCase() === name.toLowerCase())) return;
+    items.push({id: nextId++, name, price: price || 0, usage: 'monthly'});
+    render();
+  }
+
+  presets.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const name = chip.dataset.name;
+      const price = parseFloat(chip.dataset.default) || 0;
+      if(chip.classList.contains('on')){
+        chip.classList.remove('on');
+        items = items.filter(i => i.name !== name);
+        render();
+      } else {
+        chip.classList.add('on');
+        addItem(name, price);
+      }
+    });
+  });
+
+  $('#addCustom').addEventListener('click', () => {
+    const name = $('#customName').value.trim();
+    if(!name) return;
+    addItem(name, 0);
+    $('#customName').value = '';
+  });
+  $('#customName').addEventListener('keydown', e => {
+    if(e.key === 'Enter'){ $('#addCustom').click(); }
+  });
+
+  function peso(n){
+    return Math.round(n).toLocaleString();
+  }
+
+  function usageLabel(u){
+    const m = USAGE_OPTS.find(o => o.v === u);
+    return m ? m.label.toLowerCase() : u;
+  }
+
+  function isWaste(u){
+    return u === 'rare' || u === 'never' || u === 'monthly';
+  }
+
+  function isHardWaste(u){
+    return u === 'rare' || u === 'never';
+  }
+
+  $('#go').addEventListener('click', () => {
+    if(items.length === 0){
+      alert('Add at least one subscription first.');
+      return;
+    }
+    const monthly = items.reduce((a,b) => a + (b.price || 0), 0);
+    const yearly  = monthly * 12;
+
+    const waste = items.filter(i => isHardWaste(i.usage)).reduce((a,b) => a + b.price, 0);
+    const softWaste = items.filter(i => i.usage === 'monthly').reduce((a,b) => a + b.price * 0.5, 0);
+    const savings = Math.round((waste + softWaste) * 12);
+
+    $('#monthly').textContent = peso(monthly);
+    $('#yearly').textContent  = peso(yearly);
+    $('#waste').textContent   = peso(waste);
+    $('#savings').textContent = peso(savings);
+    $('#count').textContent   = items.length;
+
+    let verdict = '';
+    if(monthly < 500){
+      verdict = `Light footprint. You're under ₱500/month on subscriptions — that's already tight. Still worth auditing the rare-use ones below.`;
+    } else if(monthly < 1500){
+      verdict = `Typical Metro Manila household. You're in the ₱500–₱1,500/month range. Cutting just the "rarely used" line probably wins back a full Jollibee Chickenjoy bucket every month.`;
+    } else if(monthly < 3000){
+      verdict = `Heavy. You're spending ₱${peso(yearly)} a year on subscriptions. Most households don't notice because it's split into ten ₱150-looking charges. This is real money — a full month's groceries, a weekend out of town, a year of maintenance meds.`;
+    } else {
+      verdict = `Very heavy. ₱${peso(yearly)}/year is more than many Filipinos' 13th month pay. You almost certainly have 2–3 services here that are duplicates or dormant. The prompt below will help you triage.`;
+    }
+    $('#verdict').textContent = verdict;
+
+    // Cut list: hard waste (rare + never), sorted by highest cost
+    const cut = items.filter(i => isHardWaste(i.usage)).sort((a,b) => b.price - a.price);
+    const keep = items.filter(i => !isHardWaste(i.usage)).sort((a,b) => b.price - a.price);
+
+    const cutList = $('#cutList');
+    cutList.innerHTML = '';
+    if(cut.length === 0){
+      cutList.innerHTML = '<div class="keep-item"><span>Nothing flagged as unused — nice discipline.</span></div>';
+    } else {
+      cut.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'cut-item';
+        div.innerHTML = `<span><strong>${c.name}</strong> · ₱${peso(c.price)}/mo · ${usageLabel(c.usage)}</span><span class="tag-c">CANCEL</span>`;
+        cutList.appendChild(div);
+      });
+    }
+
+    const keepList = $('#keepList');
+    keepList.innerHTML = '';
+    keep.forEach(k => {
+      const div = document.createElement('div');
+      div.className = 'keep-item';
+      div.innerHTML = `<span><strong>${k.name}</strong> · ₱${peso(k.price)}/mo</span><span>${usageLabel(k.usage)}</span>`;
+      keepList.appendChild(div);
+    });
+
+    const lines = items.map(i => `- ${i.name}: ₱${peso(i.price)}/month, used ${usageLabel(i.usage)}`).join('\n');
+
+    const prompt = `I'm a Filipino household subscriber doing a monthly subscription audit. Here's everything I'm paying for right now:
+
+${lines}
+
+Total: ₱${peso(monthly)}/month (₱${peso(yearly)}/year).
+Flagged as unused or rarely opened: ₱${peso(waste)}/month.
+
+Please:
+1. Give me a cancellation order — start with the ones I should cut TODAY (5 min or less), then ones worth downgrading instead of killing, then the ones genuinely worth keeping.
+2. For each streaming service I kept, suggest the cheapest plan that still works (e.g. Netflix Mobile ₱149, Spotify Duo vs Individual, YouTube Premium family at ₱279).
+3. Flag any duplicate coverage I'm paying for twice (e.g. Apple Music + Spotify, Disney+ + HBO, two cloud storages).
+4. Recommend family/household plans I could share with relatives to split the cost — which ones allow this and which ones ban it in their ToS.
+5. For each "cancel today" item, give me the exact in-app path to cancel — including the ones that hide behind a "Pause subscription" button instead of a cancel link (looking at you, Spotify and Netflix).
+6. Give me one sentence I can tell myself the next time I'm tempted to "just try" a free trial.
+
+Keep it specific to the Philippines (GCash billing, Apple ID PH store, Google Play PH). Short and direct.`;
+
+    $('#prompt').textContent = prompt;
+    $('#out').classList.remove('hidden');
+    $('#out').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+
+  $('#copy').addEventListener('click', async () => {
+    const btn = $('#copy');
+    try {
+      await navigator.clipboard.writeText($('#prompt').textContent);
+      btn.textContent = 'Copied ✓';
+      btn.classList.add('ok');
+      setTimeout(()=>{ btn.textContent = 'Copy prompt'; btn.classList.remove('ok'); }, 2000);
+    } catch(e){
+      btn.textContent = 'Press Cmd/Ctrl+C';
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
